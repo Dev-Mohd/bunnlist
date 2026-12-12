@@ -75,7 +75,7 @@ export function ComingSoon({ dark = false }: { dark?: boolean }) {
   );
 }
 
-/** «حمّل على Android»: opens the page that explains installing outside Google Play. */
+/** «حمّل على Android»: opens the Android page, which sends people to Google Play. */
 export function AndroidButton({ dark = false }: { dark?: boolean }) {
   return (
     <Link
