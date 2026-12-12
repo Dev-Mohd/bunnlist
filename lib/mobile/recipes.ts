@@ -3,7 +3,7 @@ import { likeStates } from "./likes";
 import { z } from "zod";
 import { ApiError } from "./errors";
 import { award, revoke } from "./points";
-import { displayNames } from "./profile";
+import { creditNames } from "./profile";
 import { publicSocials, type Socials } from "./founders";
 import { recipeBrewCounts } from "./recipeStats";
 import { activityVisibleTo } from "./social";
@@ -291,7 +291,7 @@ async function present(prisma: PrismaClient, rows: RecipeRow[], viewerId: string
           select: { id: true, slug: true, nameAr: true, roaster: { select: { nameAr: true } } },
         })
       : Promise.resolve([]),
-    displayNames(prisma, userIds),
+    creditNames(prisma, userIds),
   ]);
   const lotById = new Map(lots.map((l) => [l.id, { slug: l.slug, nameAr: l.nameAr, roasterNameAr: l.roaster?.nameAr ?? "" }]));
   const [profiles, brewed] = await Promise.all([
