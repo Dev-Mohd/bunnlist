@@ -349,6 +349,25 @@ export async function exploreRecipes(
   return withLikes(prisma, await present(prisma, shown as RecipeRow[], viewerId), viewerId);
 }
 
+/**
+ * One recipe by its id, for opening it from a profile or a feed. The owner sees it in any
+ * state; everyone else only when it is published, still up, and its author's activity is theirs to see.
+ */
+export async function recipeById(prisma: PrismaClient, id: string, viewerId: string | null): Promise<MobileRecipe> {
+  const row = await prisma.mobileRecipe.findUnique({ where: { id } });
+  if (!row || row.state === "deleted") throw ApiError.unprocessable("recipe_not_found");
+  if (row.accountId !== viewerId) {
+    if (row.state !== "published") throw ApiError.unprocessable("recipe_not_found");
+    const removed = await prisma.mobileReport.findFirst({ where: { targetType: "recipe", targetId: row.id, status: "removed" }, select: { id: true } });
+    if (removed) throw ApiError.unprocessable("recipe_not_found");
+    // A private account's recipes are for its followers.
+    const visible = await activityVisibleTo(prisma, viewerId, [row.accountId]);
+    if (!visible.has(row.accountId)) throw ApiError.unprocessable("recipe_not_found");
+  }
+  const [mapped] = await withLikes(prisma, await present(prisma, [row as RecipeRow], viewerId), viewerId);
+  return mapped;
+}
+
 /** Create, or edit by clientId (bumps version). `publish` also publishes a draft. */
 export async function saveRecipe(prisma: PrismaClient, accountId: string, input: RecipeUpsert): Promise<MobileRecipe> {
   const lotId = input.lotSlug ? await lotIdForSlug(prisma, input.lotSlug) : null;
