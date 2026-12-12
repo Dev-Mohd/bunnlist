@@ -131,7 +131,7 @@ describe("mapRecipe", () => {
   });
 });
 
-import { newShareCode, normalizeShareCode, shareRecipe, recipeByShareCode, SHARE_CODE_LENGTH } from "../recipes";
+import { newShareCode, normalizeShareCode, shareRecipe, recipeByShareCode, recipeById, SHARE_CODE_LENGTH } from "../recipes";
 
 describe("share codes", () => {
   it("draws six unambiguous characters", () => {
@@ -172,5 +172,17 @@ describe("share codes", () => {
     const prisma = { mobileRecipe: { findUnique: async () => ({ id: "r", state: "deleted" }) } } as never;
     await expect(recipeByShareCode(prisma, "nope", null)).rejects.toMatchObject({ reason: "recipe_not_found" });
     await expect(recipeByShareCode(prisma, "ABCD23", null)).rejects.toMatchObject({ reason: "recipe_not_found" });
+  });
+});
+
+describe("opening a recipe by its id", () => {
+  it("hides what is missing, deleted, someone else's draft, or taken down", async () => {
+    const lookup = (row: unknown, removed: unknown = null) => ({
+      mobileRecipe: { findUnique: async () => row }, mobileReport: { findFirst: async () => removed },
+    }) as never;
+    await expect(recipeById(lookup(null), "r", null)).rejects.toMatchObject({ reason: "recipe_not_found" });
+    await expect(recipeById(lookup({ id: "r", accountId: "a", state: "deleted" }), "r", "a")).rejects.toMatchObject({ reason: "recipe_not_found" });
+    await expect(recipeById(lookup({ id: "r", accountId: "a", state: "draft" }), "r", "b")).rejects.toMatchObject({ reason: "recipe_not_found" });
+    await expect(recipeById(lookup({ id: "r", accountId: "a", state: "published" }, { id: "rep" }), "r", "b")).rejects.toMatchObject({ reason: "recipe_not_found" });
   });
 });
