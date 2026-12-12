@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
-import { checkUsername, displayNames, normalizeUsername, setUsername, usernameProblem } from "../profile";
+import { checkUsername, creditName, displayNames, normalizeUsername, setUsername, usernameProblem } from "../profile";
 
 describe("usernames", () => {
   it("normalizes a leading @ and case", () => {
@@ -52,5 +52,16 @@ describe("displayNames", () => {
     expect(names.get("a1")).toBe("@mohd");
     expect(names.get("a2")).toBe("مستخدم");
     expect(names.has("gone")).toBe(false);
+  });
+});
+
+describe("crediting a recipe", () => {
+  it("shows the display name before the username", () => {
+    expect(creditName({ displayName: " يوسف ", username: "yousef_ugc" }, "Y")).toBe("يوسف");
+  });
+  it("falls back to the @username, then the account name", () => {
+    expect(creditName({ displayName: "  ", username: "yousef_ugc" }, "Y")).toBe("@yousef_ugc");
+    expect(creditName({ displayName: null, username: null }, " محمد ")).toBe("محمد");
+    expect(creditName(null, null)).toBe("مستخدم");
   });
 });

@@ -2,7 +2,7 @@ import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { LOT_LIST_SELECT, mapLot, type CoffeeLotRow, type MobileLot } from "./catalog";
 import { mapExperience, type MobileExperience } from "./experiences";
-import { activityLevel, avatarUrl, displayNames } from "./profile";
+import { activityLevel, avatarUrl, creditNames, displayNames } from "./profile";
 import { activityVisibleTo, canSee } from "./social";
 import { blockedWith } from "./blockSet";
 import { commentCounts, type CommentTarget } from "./comments";
@@ -214,7 +214,7 @@ export async function trendingRecipes(prisma: PrismaClient, viewerId: string | n
   const visible = await activityVisibleTo(prisma, viewerId, found.map((r) => r.accountId));
   const rows = found.filter((r) => visible.has(r.accountId));
   const [names, lots] = await Promise.all([
-    displayNames(prisma, rows.map((r) => r.accountId)),
+    creditNames(prisma, rows.map((r) => r.accountId)),
     prisma.coffeeLot.findMany({ where: { id: { in: rows.flatMap((r) => (r.lotId ? [r.lotId] : [])) } }, select: { id: true, nameAr: true } }),
   ]);
   const lotName = new Map(lots.map((l) => [l.id, l.nameAr]));

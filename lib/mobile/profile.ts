@@ -83,6 +83,24 @@ export async function displayNames(prisma: PrismaClient, accountIds: string[]): 
   }));
 }
 
+/** The name to credit a recipe to: the person's own display name, else their @username, else the account name. */
+export function creditName(p: { displayName?: string | null; username?: string | null } | null | undefined, accountName?: string | null): string {
+  return p?.displayName?.trim() || (p?.username ? `@${p.username}` : "") || accountName?.trim() || "مستخدم";
+}
+
+/** Like `displayNames`, for crediting recipes: the display name comes first, the @username opens the profile. */
+export async function creditNames(prisma: PrismaClient, accountIds: string[]): Promise<Map<string, string>> {
+  const ids = [...new Set(accountIds)];
+  if (ids.length === 0) return new Map();
+  const [profiles, users] = await Promise.all([
+    prisma.mobileProfile.findMany({ where: { accountId: { in: ids } }, select: { accountId: true, username: true, displayName: true } }),
+    prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
+  ]);
+  const profile = new Map(profiles.map((p) => [p.accountId, p]));
+  const account = new Map(users.map((u) => [u.id, u.name]));
+  return new Map(ids.map((id) => [id, creditName(profile.get(id), account.get(id))] as [string, string]));
+}
+
 // --- Profile details and first-run setup ---------------------------------------
 
 /** Who may see part of a public profile: anyone, people who follow the owner, or only the owner. */
