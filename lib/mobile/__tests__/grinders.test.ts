@@ -4,10 +4,10 @@ import bundled from "../data/grinders.json";
 import { GrinderEdit, seedGrinders, setMyGrinder, updateGrinder } from "../grinders";
 
 describe("grinder guide", () => {
-  it("bundles 123 grinders across the six categories, 95 with photos", () => {
-    expect(bundled.items).toHaveLength(123);
+  it("bundles 124 grinders across the six categories, 95 with photos", () => {
+    expect(bundled.items).toHaveLength(124);
     expect(bundled.items.filter((g) => g.photo)).toHaveLength(95);
-    expect(new Set(bundled.items.map((g) => g.id)).size).toBe(123);
+    expect(new Set(bundled.items.map((g) => g.id)).size).toBe(124);
   });
 
   it("seeding adds missing grinders, keeps edits, and only fills missing photos", async () => {
@@ -22,7 +22,7 @@ describe("grinder guide", () => {
       },
     };
     const result = await seedGrinders(m as unknown as PrismaClient, "https://x.app/");
-    expect(result.created).toBe(120);
+    expect(result.created).toBe(121);
     expect(m.mobileGrinder.update).toHaveBeenCalledWith({
       where: { id: "codex-d6" }, data: { imageUrl: "https://x.app/grinders/codex-d6.jpg", imageCredit: expect.any(String) },
     });
