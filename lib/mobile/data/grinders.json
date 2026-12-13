@@ -2419,7 +2419,7 @@
    "model": "CG9406B",
    "variant": null,
    "category": "electric",
-   "photo": false,
+   "photo": true,
    "spec": {
     "adjustment": "stepped",
     "rangeMin": 1,

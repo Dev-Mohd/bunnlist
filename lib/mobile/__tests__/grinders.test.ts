@@ -4,9 +4,9 @@ import bundled from "../data/grinders.json";
 import { GrinderEdit, seedGrinders, setMyGrinder, updateGrinder } from "../grinders";
 
 describe("grinder guide", () => {
-  it("bundles 124 grinders across the six categories, 95 with photos", () => {
+  it("bundles 124 grinders across the six categories, 96 with photos", () => {
     expect(bundled.items).toHaveLength(124);
-    expect(bundled.items.filter((g) => g.photo)).toHaveLength(95);
+    expect(bundled.items.filter((g) => g.photo)).toHaveLength(96);
     expect(new Set(bundled.items.map((g) => g.id)).size).toBe(124);
   });
 
