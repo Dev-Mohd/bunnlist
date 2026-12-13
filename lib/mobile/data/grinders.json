@@ -2412,6 +2412,29 @@
      }
     ]
    }
+  },
+  {
+   "id": "wancle-cg9406b",
+   "brand": "Wancle",
+   "model": "CG9406B",
+   "variant": null,
+   "category": "electric",
+   "photo": false,
+   "spec": {
+    "adjustment": "stepped",
+    "rangeMin": 1,
+    "rangeMax": 35,
+    "clicksPerRotation": null,
+    "micronsPerStep": null,
+    "zeroGuideAr": null,
+    "notesAr": "١ أنعم و٣٥ أخشن. تدير خزان البن: مع عقارب الساعة أنعم، وعكسها أخشن. عدد الأكواب تختاره بـ + و − من اللوحة.",
+    "sources": [
+     {
+      "label": "دليل تشغيل الموديل CG9406B (الدليل ما يذكر اسم Wancle)",
+      "url": "https://m.media-amazon.com/images/I/A1oXkSA9PmL.pdf"
+     }
+    ]
+   }
   }
  ]
 }
